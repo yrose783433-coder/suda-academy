@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Suda Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F8F5F1;--surface:#FFFFFF;--surface2:#F2EDE8;--surface3:#EDE6DE;
+  --border:#E0D8D0;--border2:#CFC7BE;
+  --text:#2A2420;--text2:#6B5E56;--text3:#A89890;
+  --accent:#B8845A;--accent2:#8B5E35;--accent-light:#EED9C4;--accent-pale:#F7F0EA;
+  --green:#5A7A5A;--green-bg:#EBF3EB;--green-border:#C5DCC5;
+  --orange:#8B6914;--orange-bg:#FDF3DC;--orange-border:#E8D080;
+  --blue:#1A5A8B;--blue-bg:#E8F0F8;--blue-border:#B8CDE0;
+  --red:#8B2A2A;--red-bg:#F8EDED;--red-border:#DDB8B8;
+  --r:16px;--r-sm:12px;--r-xs:8px;
+  --shadow:0 2px 16px rgba(42,36,32,0.07);
+  --shadow-md:0 4px 24px rgba(42,36,32,0.10);
+}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;flex-direction:column;animation:fadeUp .3s cubic-bezier(.4,0,.2,1)}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:200;background:rgba(248,245,241,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:14px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border)}
+.topbar-back{width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent);font-size:16px;flex-shrink:0;transition:all .15s;box-shadow:var(--shadow)}
+.topbar-back:hover{background:var(--accent-pale)}
+.topbar-title{font-size:15px;font-weight:700;color:var(--text)}
+.topbar-sub{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* SCROLL */
+.content{flex:1;padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow)}
+.card-pad{padding:18px}
+.card-row{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.card-row+.card-row{border-top:1px solid var(--border)}
+
+/* AVATAR */
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--accent2);flex-shrink:0}
+.avatar.green{background:var(--green-bg);color:var(--green)}
+.avatar.orange{background:var(--orange-bg);color:var(--orange)}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-wait{background:var(--orange-bg);color:var(--orange);border:1px solid var(--orange-border)}
+.badge-done{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge-review{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.badge-edit{background:var(--surface2);color:var(--text3);border:1px solid var(--border2)}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{background:var(--surface);border-radius:var(--r-sm);border:1px solid var(--border);padding:16px;box-shadow:var(--shadow)}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;color:var(--text);line-height:1;letter-spacing:-.5px}
+.stat-label{font-size:11px;color:var(--text3);margin-top:6px;font-weight:500}
+
+/* SECTION */
+.section-label{font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--text3);text-transform:uppercase;padding:0 2px}
+
+/* INPUTS */
+input,textarea,select{width:100%;padding:13px 15px;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--surface);font-size:14px;color:var(--text);font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A89890' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+
+/* BUTTONS */
+.btn{width:100%;padding:15px;border-radius:var(--r-sm);font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(184,132,90,.3)}
+.btn-primary:hover{background:var(--accent2);box-shadow:0 4px 20px rgba(184,132,90,.4)}
+.btn-dark{background:var(--text);color:#fff;box-shadow:0 4px 14px rgba(42,36,32,.2)}
+.btn-dark:hover{background:#3D3530}
+.btn-ghost{background:var(--surface);color:var(--text2);border:1.5px solid var(--border);box-shadow:var(--shadow)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1.5px solid var(--red-border)}
+.btn-sm{padding:9px 16px;font-size:12px;width:auto;border-radius:var(--r-xs)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:36px 20px;text-align:center;cursor:pointer;background:var(--surface2);transition:all .2s}
+.upload-zone:hover{border-color:var(--accent);background:var(--accent-pale)}
+.upload-zone.has-file{border-color:var(--green);border-style:solid;background:var(--green-bg)}
+.upload-icon{font-size:36px;margin-bottom:10px}
+.upload-text{font-size:13px;color:var(--text2);line-height:1.6}
+.upload-text strong{color:var(--text)}
+input[type=file]{display:none}
+.upload-preview{width:100%;max-height:240px;object-fit:cover;border-radius:var(--r-sm);display:none;border:1px solid var(--border)}
+
+/* FEEDBACK */
+.feedback-box{background:var(--surface2);border-radius:var(--r-sm);border:1px solid var(--border);padding:18px;font-size:14px;line-height:1.9;color:var(--text);white-space:pre-wrap}
+.ai-label-chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-bg);color:var(--blue);font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;margin-bottom:10px;border:1px solid var(--blue-border)}
+textarea.edit-area{min-height:160px;resize:vertical;line-height:1.9;font-size:14px}
+
+/* MEDIA */
+.media-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.media-attach-zone{border:2px dashed var(--border2);border-radius:var(--r-sm);padding:18px;text-align:center;cursor:pointer;background:var(--surface2);transition:all .2s}
+.media-attach-zone:hover{border-color:var(--accent);background:var(--accent-pale)}
+.media-attach-zone.has-file{border-color:var(--green);border-style:solid;background:var(--green-bg)}
+.media-thumb{position:relative;border-radius:var(--r-xs);overflow:hidden;background:var(--surface3);aspect-ratio:1}
+.media-thumb img,.media-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.media-thumb-del{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(42,36,32,.65);color:#fff;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.media-type-badge{position:absolute;bottom:5px;left:5px;background:rgba(42,36,32,.55);color:#fff;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600}
+
+/* HISTORY */
+.history-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.history-row:last-child{border-bottom:none}
+.history-row:hover{background:var(--surface2)}
+.history-date{font-size:11px;color:var(--text3);min-width:38px}
+
+/* TAB BAR */
+.tab-bar{display:flex;border-top:1px solid var(--border);background:rgba(248,245,241,.96);backdrop-filter:blur(12px);padding-bottom:env(safe-area-inset-bottom)}
+.tab-item{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;font-size:10px;color:var(--text3);font-family:'Noto Sans KR',sans-serif;transition:color .2s;font-weight:500}
+.tab-item.active{color:var(--accent)}
+.tab-icon{font-size:20px}
+
+/* LOADING */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(248,245,241,.88);backdrop-filter:blur(8px);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+.loading-overlay.show{display:flex}
+.spinner{width:42px;height:42px;border-radius:50%;border:3px solid var(--accent-light);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--text2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--text);color:#fff;padding:11px 22px;border-radius:30px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;z-index:1000;white-space:nowrap;box-shadow:var(--shadow-md)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* LOGIN */
+.login-hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 28px;gap:0;position:relative;overflow:hidden}
+.login-hero::before{content:'';position:absolute;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(184,132,90,.08) 0%,transparent 65%);top:-160px;right:-160px;pointer-events:none}
+.login-hero::after{content:'';position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(90,122,90,.06) 0%,transparent 65%);bottom:-100px;left:-100px;pointer-events:none}
+.login-serif{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:500;color:var(--text);letter-spacing:1px;line-height:1;margin-bottom:8px}
+.login-divider{width:36px;height:1.5px;background:var(--accent);margin:14px auto 6px}
+.login-tagline{font-size:12px;color:var(--text3);letter-spacing:1.5px;margin-bottom:48px;text-transform:uppercase}
+.login-form{width:100%;display:flex;flex-direction:column;gap:12px;z-index:1}
+.seg-control{display:flex;background:var(--surface2);border-radius:var(--r-xs);padding:3px;gap:2px;border:1px solid var(--border)}
+.seg-btn{flex:1;padding:9px;border:none;border-radius:6px;background:transparent;font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all .2s}
+.seg-btn.active{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.divider-or{display:flex;align-items:center;gap:12px;color:var(--text3);font-size:12px}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.err-msg{font-size:12px;color:var(--red);display:none;padding:2px 0}
+.field-label{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600;letter-spacing:.3px}
+
+/* NOTICE */
+.notice{border-radius:var(--r-sm);padding:14px 16px;font-size:13px;line-height:1.6;display:flex;align-items:flex-start;gap:10px}
+.notice-blue{background:var(--blue-bg);border:1px solid var(--blue-border)}
+.notice-orange{background:var(--orange-bg);border:1px solid var(--orange-border)}
+.notice-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.notice-body{color:var(--text2)}
+.notice-body strong{color:var(--text)}
+
+/* SUCCESS */
+.success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;gap:20px;text-align:center}
+.success-icon{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:var(--text);letter-spacing:-.3px}
+.success-desc{font-size:14px;color:var(--text2);line-height:1.8}
+
+/* API WARNING */
+.api-notice{background:var(--orange-bg);border:1px solid var(--orange-border);border-radius:var(--r-xs);padding:12px 14px;font-size:12px;color:var(--orange);line-height:1.6}
+.api-notice a{color:var(--accent2);font-weight:700}
+
+.divider{height:1px;background:var(--border)}
+.flex-row{display:flex;gap:8px}
+.flex-row .btn{flex:1}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">잠시만요...</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ══ S0: 로그인 ══ -->
+<div class="screen active" id="s-login">
+  <div class="login-hero">
+    <div class="login-serif">Suda</div>
+    <div class="login-divider"></div>
+    <div class="login-tagline">Academy · 과제 피드백</div>
+    <div class="login-form">
+      <div class="seg-control">
+        <button class="seg-btn active" id="segStudent" onclick="setRole('student')">원장님</button>
+        <button class="seg-btn" id="segTeacher" onclick="setRole('teacher')">선생님</button>
+        <button class="seg-btn" id="segOwner" onclick="setRole('owner')">대표원장</button>
+      </div>
+      <input type="text" id="loginId" placeholder="아이디" autocomplete="username">
+      <input type="password" id="loginPw" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="err-msg" id="loginErr">아이디 또는 비밀번호가 올바르지 않아요.</div>
+      <button class="btn btn-primary" onclick="doLogin()">로그인</button>
+      <div class="divider-or">또는</div>
+      <button class="btn btn-ghost" onclick="show('s-signup')">처음 오셨나요?  회원가입</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S-TEACHER-MANAGE: 선생님 관리 (대표원장 전용) ══ -->
+<div class="screen" id="s-teacher-manage">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-admin-home')">←</button>
+    <div><div class="topbar-title">선생님 관리</div><div class="topbar-sub">대표원장 전용</div></div>
+  </div>
+  <div class="content">
+    <div class="section-label">선생님 계정 추가</div>
+    <div class="card card-pad">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div><div class="field-label">이름</div><input type="text" id="newTeacherName" placeholder="예) 김지수 선생님"></div>
+        <div><div class="field-label">아이디</div><input type="text" id="newTeacherId" placeholder="영문·숫자 조합"></div>
+        <div><div class="field-label">비밀번호</div><input type="password" id="newTeacherPw" placeholder="4자리 이상"></div>
+        <div class="err-msg" id="newTeacherErr" style="display:none;text-align:left"></div>
+        <button class="btn btn-primary" onclick="addTeacher()">선생님 계정 추가</button>
+      </div>
+    </div>
+    <div class="section-label">등록된 선생님</div>
+    <div class="card" id="teacherListBox">
+      <div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">등록된 선생님이 없어요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S-SIGNUP ══ -->
+<div class="screen" id="s-signup">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-login')">←</button>
+    <div><div class="topbar-title">회원가입</div><div class="topbar-sub">원장님 계정 만들기</div></div>
+  </div>
+  <div class="content">
+    <div class="notice notice-blue">
+      <span class="notice-icon">✦</span>
+      <div class="notice-body">가입 후 <strong>선생님 승인</strong>이 완료되면 과제를 제출할 수 있어요.</div>
+    </div>
+    <div><div class="field-label">이름</div><input type="text" id="signupName" placeholder="홍길동"></div>
+    <div><div class="field-label">아이디</div><input type="text" id="signupId" placeholder="영문·숫자 조합 (예: hong123)"></div>
+    <div><div class="field-label">비밀번호</div><input type="password" id="signupPw" placeholder="4자리 이상"></div>
+    <div><div class="field-label">비밀번호 확인</div><input type="password" id="signupPw2" placeholder="비밀번호 재입력"></div>
+    <div>
+      <div class="field-label">수강 중인 클래스</div>
+      <input type="text" id="signupClass" placeholder="예) 헤스 온,오프라인 26년 5월">
+    </div>
+    <div class="err-msg" id="signupErr" style="display:none;text-align:left"></div>
+    <button class="btn btn-primary" onclick="doSignup()">가입 신청하기</button>
+    <button class="btn btn-ghost" onclick="show('s-login')">이미 계정이 있어요</button>
+  </div>
+</div>
+
+<!-- ══ S-SIGNUP-DONE ══ -->
+<div class="screen" id="s-signup-done">
+  <div class="success-wrap">
+    <div class="success-icon" style="background:var(--blue-bg)">📬</div>
+    <div class="success-title">가입 신청 완료</div>
+    <div class="success-desc">선생님이 승인하면<br>바로 로그인하실 수 있어요 😊<br><br>승인은 보통 1일 이내에 처리돼요.</div>
+    <button class="btn btn-primary" onclick="show('s-login')" style="width:100%">로그인 화면으로</button>
+  </div>
+</div>
+
+<!-- ══ S1: 원장님 홈 ══ -->
+<div class="screen" id="s-student-home">
+  <div class="topbar">
+    <div style="flex:1">
+      <div class="topbar-title" id="studentGreet">안녕하세요 👋</div>
+      <div class="topbar-sub" id="studentClass"></div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>
+  </div>
+  <div class="content">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="statSubmit">0</div><div class="stat-label">제출한 과제</div></div>
+      <div class="stat-card"><div class="stat-num" id="statFeedback">0</div><div class="stat-label">받은 피드백</div></div>
+    </div>
+    <div class="section-label">오늘의 과제</div>
+    <div class="card">
+      <div class="card-row">
+        <div class="avatar">📝</div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:700" id="todayAssignment">드로잉 과제</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px" id="todayDate"></div>
+        </div>
+        <span class="badge" id="todayBadge"></span>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="show('s-upload')" id="btnSubmit">📸 과제 사진 제출하기</button>
+    <div class="section-label">최근 피드백</div>
+    <div class="card" id="recentFeedbackList">
+      <div class="card-row" style="justify-content:center;color:var(--text3);font-size:13px">아직 피드백이 없어요</div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="showStudentTab('s-student-home',this)"><span class="tab-icon">🏠</span>홈</button>
+    <button class="tab-item" onclick="showStudentTab('s-history',this)"><span class="tab-icon">📋</span>히스토리</button>
+    <button class="tab-item" onclick="showStudentTab('s-my',this)"><span class="tab-icon">👤</span>내 정보</button>
+  </div>
+</div>
+
+<!-- ══ S2: 업로드 ══ -->
+<div class="screen" id="s-upload">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-student-home')">←</button>
+    <div><div class="topbar-title">과제 제출</div><div class="topbar-sub" id="uploadStudentName"></div></div>
+  </div>
+  <div class="content">
+    <div class="card card-pad" style="background:var(--accent-pale);border-color:var(--accent-light)">
+      <div style="font-size:14px;font-weight:700;color:var(--accent2)" id="uploadAssignmentTitle">드로잉 과제</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:3px" id="uploadAssignmentDate"></div>
+    </div>
+    <div><div class="field-label">과제 유형</div>
+      <select id="uploadType">
+        <option value="드로잉">드로잉 (메인선 + 보조선)</option>
+        <option value="터치연습">터치연습</option>
+        <option value="핸드피스자세">핸드피스 자세</option>
+        <option value="시술결과">시술 결과물</option>
+        <option value="고무판">고무판 연습</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+    <div class="section-label">과제 사진</div>
+    <label for="photoInput">
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text"><strong>탭해서 사진 업로드</strong><br>JPG · PNG · HEIC 모두 가능</div>
+      </div>
+    </label>
+    <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(this)">
+    <img class="upload-preview" id="uploadPreview" alt="미리보기">
+    <div><div class="field-label">메모 (선택)</div>
+      <textarea id="uploadMemo" placeholder="예) 오늘 선이 잘 안 그려졌어요..." style="min-height:72px;resize:none"></textarea>
+    </div>
+    <div class="api-notice" id="apiNotice" style="display:none">⚠️ API 키 미설정 — <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>에서 발급 후 파일의 YOUR_API_KEY를 교체해주세요.</div>
+    <button class="btn btn-primary" onclick="submitHomework()">✨ 제출하고 AI 피드백 받기</button>
+    <button class="btn btn-ghost" onclick="show('s-student-home')">취소</button>
+  </div>
+</div>
+
+<!-- ══ S3: 제출완료 ══ -->
+<div class="screen" id="s-submitted">
+  <div class="success-wrap">
+    <div class="success-icon" style="background:var(--green-bg)">✅</div>
+    <div class="success-title">과제 제출 완료</div>
+    <div class="success-desc">선생님이 AI 피드백을 검토한 후<br>승인되면 바로 확인하실 수 있어요 😊</div>
+    <button class="btn btn-primary" onclick="show('s-student-home')" style="width:100%">홈으로 돌아가기</button>
+  </div>
+</div>
+
+<!-- ══ S4: 피드백 보기 ══ -->
+<div class="screen" id="s-view-feedback">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-student-home')">←</button>
+    <div><div class="topbar-title">피드백 확인</div><div class="topbar-sub" id="feedbackViewDate"></div></div>
+  </div>
+  <div class="content">
+    <div class="card card-pad">
+      <div style="font-size:14px;font-weight:700" id="feedbackViewType"></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:3px" id="feedbackViewSub"></div>
+    </div>
+    <img id="feedbackViewImg" style="width:100%;border-radius:var(--r);border:1px solid var(--border);display:none" alt="과제 사진">
+    <div class="section-label">선생님 피드백</div>
+    <div class="feedback-box" id="feedbackViewText"></div>
+    <div id="feedbackMediaView" style="display:none;flex-direction:column;gap:10px"></div>
+  </div>
+</div>
+
+<!-- ══ S5: 히스토리 ══ -->
+<div class="screen" id="s-history">
+  <div class="topbar"><div class="topbar-title">과제 히스토리</div></div>
+  <div class="content" style="padding:16px">
+    <div class="card" id="historyList">
+      <div style="padding:24px;text-align:center;font-size:13px;color:var(--text3)">아직 제출한 과제가 없어요</div>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-item" onclick="showStudentTab('s-student-home',this)"><span class="tab-icon">🏠</span>홈</button>
+    <button class="tab-item active" onclick="showStudentTab('s-history',this)"><span class="tab-icon">📋</span>히스토리</button>
+    <button class="tab-item" onclick="showStudentTab('s-my',this)"><span class="tab-icon">👤</span>내 정보</button>
+  </div>
+</div>
+
+<!-- ══ S6: 내 정보 ══ -->
+<div class="screen" id="s-my">
+  <div class="topbar"><div class="topbar-title">내 정보</div></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-row">
+        <div class="avatar" id="myAvatar" style="width:52px;height:52px;font-size:20px"></div>
+        <div>
+          <div style="font-size:16px;font-weight:700" id="myName"></div>
+          <div style="font-size:12px;color:var(--text3);margin-top:3px" id="myClass"></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="logout()">로그아웃</button>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-item" onclick="showStudentTab('s-student-home',this)"><span class="tab-icon">🏠</span>홈</button>
+    <button class="tab-item" onclick="showStudentTab('s-history',this)"><span class="tab-icon">📋</span>히스토리</button>
+    <button class="tab-item active" onclick="showStudentTab('s-my',this)"><span class="tab-icon">👤</span>내 정보</button>
+  </div>
+</div>
+
+<!-- ══ S7: 선생님 대시보드 ══ -->
+<div class="screen" id="s-admin-home">
+  <div class="topbar">
+    <div style="flex:1"><div class="topbar-title">관리자 대시보드</div><div class="topbar-sub" id="adminTodayDate"></div></div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>
+  </div>
+  <div class="content">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="adminStatToday">0</div><div class="stat-label">오늘 제출</div></div>
+      <div class="stat-card"><div class="stat-num" id="adminStatPending">0</div><div class="stat-label">검토 대기</div></div>
+      <div class="stat-card"><div class="stat-num" id="adminStatDone">0</div><div class="stat-label">승인 완료</div></div>
+      <div class="stat-card"><div class="stat-num" id="adminStatMembers">0</div><div class="stat-label">승인된 원장님</div></div>
+    </div>
+    <div id="pendingSignupsWrap" style="display:none">
+      <div class="section-label">가입 승인 대기</div>
+      <div class="card" id="pendingSignupsList"></div>
+    </div>
+    <div class="section-label">검토 대기 중</div>
+    <div class="card" id="pendingList"><div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">검토할 과제가 없어요 😊</div></div>
+    <div class="section-label">승인 완료</div>
+    <div class="card" id="approvedList"><div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">아직 승인된 과제가 없어요</div></div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-item active"><span class="tab-icon">🏠</span>홈</button>
+    <button class="tab-item" onclick="showAdminStudents()"><span class="tab-icon">👥</span>수강생</button>
+    <button class="tab-item" id="tabTeacherManage" style="display:none" onclick="showTeacherManage()"><span class="tab-icon">👩‍🏫</span>선생님</button>
+  </div>
+</div>
+
+<!-- ══ S8: 피드백 검토·수정 ══ -->
+<div class="screen" id="s-admin-review">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-admin-home')">←</button>
+    <div><div class="topbar-title" id="reviewScreenTitle">피드백 검토</div><div class="topbar-sub" id="reviewStudentName"></div></div>
+  </div>
+  <div class="content">
+    <img id="reviewImg" style="width:100%;border-radius:var(--r);border:1px solid var(--border);display:none" alt="과제 사진">
+    <div class="notice notice-blue" id="reviewModeNotice">
+      <span class="notice-icon">✨</span>
+      <div class="notice-body">Claude AI가 생성한 피드백 초안이에요.<br><strong>수정 후 원장님께 공개</strong>하세요.</div>
+    </div>
+    <div class="notice notice-orange" id="reviewEditModeNotice" style="display:none">
+      <span class="notice-icon">✏️</span>
+      <div class="notice-body">현재 공개된 피드백을 수정합니다.<br><strong>저장하면 원장님 화면에 바로 반영</strong>돼요.</div>
+    </div>
+    <div class="section-label" id="reviewAiLabel">AI 피드백 초안</div>
+    <div class="feedback-box" id="reviewAiText"></div>
+    <div class="section-label">수정 · 편집</div>
+    <textarea class="edit-area" id="reviewEditText" placeholder="피드백을 수정해주세요..."></textarea>
+    <div class="section-label">📎 피드백 첨부 <span style="font-weight:400;color:var(--text3)">(사진·영상)</span></div>
+    <label for="feedbackMediaInput">
+      <div class="media-attach-zone" id="mediaAttachZone">
+        <div style="font-size:22px;margin-bottom:6px">📎</div>
+        <div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">탭해서 파일 추가</strong><br>사진(JPG·PNG) / 영상(MP4·MOV)</div>
+      </div>
+    </label>
+    <input type="file" id="feedbackMediaInput" accept="image/*,video/*" multiple onchange="handleFeedbackMedia(this)">
+    <div class="media-grid" id="mediaPreviewGrid" style="display:none"></div>
+    <button class="btn btn-primary" onclick="approveFeedback()" id="btnApprove">✅ 승인하고 원장님께 공개</button>
+    <button class="btn btn-ghost" onclick="regenerateFeedback()" id="btnRegenerate">🔄 AI 피드백 다시 생성</button>
+    <button class="btn btn-ghost" onclick="show('s-admin-home')">취소</button>
+  </div>
+</div>
+
+<!-- ══ S9: 수강생 목록 ══ -->
+<div class="screen" id="s-admin-students">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-admin-home')">←</button>
+    <div><div class="topbar-title">수강생 목록</div><div class="topbar-sub" id="studentListSub"></div></div>
+  </div>
+  <div class="content" style="padding:16px">
+    <div class="card" id="studentListAdmin"></div>
+  </div>
+</div>
+
+<!-- ══ S10: 수강생 상세 ══ -->
+<div class="screen" id="s-admin-student-detail">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-admin-students')">←</button>
+    <div><div class="topbar-title" id="detailStudentName"></div><div class="topbar-sub" id="detailStudentClass"></div></div>
+  </div>
+  <div class="content">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="detailStatTotal">0</div><div class="stat-label">총 제출</div></div>
+      <div class="stat-card"><div class="stat-num" id="detailStatDone">0</div><div class="stat-label">피드백 완료</div></div>
+    </div>
+    <div class="section-label">피드백 이력</div>
+    <div class="card" id="detailFeedbackList">
+      <div style="padding:24px;text-align:center;font-size:13px;color:var(--text3)">아직 피드백이 없어요</div>
+    </div>
+    <div class="divider" style="margin-top:8px"></div>
+    <div class="card card-pad" style="border-color:var(--red-border);background:var(--red-bg)">
+      <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px">⚠️ 위험 구역</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:14px">탈퇴 처리하면 해당 원장님의 계정이 삭제되고 로그인이 불가능해져요. 과제 데이터는 유지됩니다.</div>
+      <button class="btn btn-danger" onclick="confirmRemoveStudent()" id="btnRemoveStudent">계정 탈퇴 처리</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S11: 탈퇴 확인 모달 (전체 화면) ══ -->
+<div class="screen" id="s-confirm-remove">
+  <div class="success-wrap">
+    <div class="success-icon" style="background:var(--red-bg);font-size:36px">🗑️</div>
+    <div class="success-title" style="color:var(--red)">정말 탈퇴시킬까요?</div>
+    <div class="success-desc" id="confirmRemoveDesc">해당 원장님의 계정이 삭제되고<br>더 이상 로그인할 수 없게 돼요.<br><br>과제·피드백 데이터는 유지됩니다.</div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-danger" onclick="doRemoveStudent()">네, 탈퇴 처리할게요</button>
+      <button class="btn btn-ghost" onclick="show('s-admin-student-detail')">취소</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  CLAUDE_API_KEY: 'YOUR_API_KEY',
+  // 대표원장 계정 (최고 관리자) — 여기만 수정하세요
+  OWNER: { id: 'suda_owner', pw: 'suda0000', name: '안예은 대표원장', role:'owner' },
+};
+let currentUser=null,currentRole='student',selectedRole='student';
+let homeworks=JSON.parse(localStorage.getItem('suda_hw')||'[]');
+let students=JSON.parse(localStorage.getItem('suda_students')||JSON.stringify([
+  {id:'sung001',pw:'1234',name:'성연희',className:'헤스 온,오프라인 26년 5월',approved:true},
+  {id:'ryu001', pw:'1234',name:'류승미',className:'헤스 온,오프라인 26년 5월',approved:true},
+  {id:'oh001',  pw:'1234',name:'오나겸',className:'헤스 온,오프라인 26년 5월',approved:true},
+  {id:'shin001',pw:'1234',name:'신유희',className:'헤스 온,오프라인 26년 5월',approved:true},
+]));
+let pendingSignups=JSON.parse(localStorage.getItem('suda_pending')||'[]');
+let teachers=JSON.parse(localStorage.getItem('suda_teachers')||'[]');
+let reviewingHw=null,photoBase64=null,feedbackMediaFiles=[];
+function saveHw(){localStorage.setItem('suda_hw',JSON.stringify(homeworks))}
+function saveStudents(){localStorage.setItem('suda_students',JSON.stringify(students))}
+function savePending(){localStorage.setItem('suda_pending',JSON.stringify(pendingSignups))}
+function saveTeachers(){localStorage.setItem('suda_teachers',JSON.stringify(teachers))}
+
+function setRole(r){selectedRole=r;['segStudent','segTeacher','segOwner'].forEach(id=>document.getElementById(id).classList.remove('active'));const map={student:'segStudent',teacher:'segTeacher',owner:'segOwner'};if(map[r])document.getElementById(map[r]).classList.add('active');}
+
+function doLogin(){
+  const id=document.getElementById('loginId').value.trim(),pw=document.getElementById('loginPw').value.trim(),err=document.getElementById('loginErr');
+  err.style.display='none';
+  if(selectedRole==='owner'){
+    if(id===CONFIG.OWNER.id&&pw===CONFIG.OWNER.pw){currentUser=CONFIG.OWNER;currentRole='owner';initAdmin();show('s-admin-home');}
+    else{err.style.display='block';}
+  } else if(selectedRole==='teacher'){
+    const t=teachers.find(t=>t.id===id&&t.pw===pw);
+    if(!t){err.style.display='block';return;}
+    currentUser=t;currentRole='teacher';initAdmin();show('s-admin-home');
+  } else {
+    const s=students.find(s=>s.id===id&&s.pw===pw);
+    if(!s){err.style.display='block';return;}
+    if(!s.approved){err.textContent='아직 승인 대기 중이에요.';err.style.display='block';return;}
+    currentUser=s;currentRole='student';initStudent();show('s-student-home');
+  }
+}
+
+function doSignup(){
+  const name=document.getElementById('signupName').value.trim(),id=document.getElementById('signupId').value.trim(),pw=document.getElementById('signupPw').value.trim(),pw2=document.getElementById('signupPw2').value.trim(),cls=document.getElementById('signupClass').value,err=document.getElementById('signupErr');
+  err.style.display='none';
+  if(!name||!id||!pw){err.textContent='모든 항목을 입력해주세요.';err.style.display='block';return;}
+  if(pw.length<4){err.textContent='비밀번호는 4자리 이상이어야 해요.';err.style.display='block';return;}
+  if(pw!==pw2){err.textContent='비밀번호가 일치하지 않아요.';err.style.display='block';return;}
+  if(students.find(s=>s.id===id)||pendingSignups.find(s=>s.id===id)){err.textContent='이미 사용 중인 아이디예요.';err.style.display='block';return;}
+  pendingSignups.push({id,pw,name,className:cls,approved:false,createdAt:new Date().toISOString()});
+  savePending();
+  ['signupName','signupId','signupPw','signupPw2'].forEach(i=>document.getElementById(i).value='');
+  show('s-signup-done');
+}
+
+function logout(){currentUser=null;photoBase64=null;document.getElementById('loginId').value='';document.getElementById('loginPw').value='';show('s-login')}
+
+function initStudent(){
+  const u=currentUser,today=fmtDate(new Date());
+  document.getElementById('studentGreet').textContent=`안녕하세요, ${u.name} 원장님 👋`;
+  document.getElementById('studentClass').textContent=u.className;
+  document.getElementById('myName').textContent=u.name+' 원장님';
+  document.getElementById('myClass').textContent=u.className;
+  document.getElementById('myAvatar').textContent=u.name[0];
+  document.getElementById('todayDate').textContent=today;
+  document.getElementById('uploadStudentName').textContent=u.name+' 원장님';
+  document.getElementById('uploadAssignmentDate').textContent=today;
+  document.getElementById('apiNotice').style.display=CONFIG.CLAUDE_API_KEY==='YOUR_API_KEY'?'block':'none';
+  const myHw=homeworks.filter(h=>h.studentId===u.id),todayHw=myHw.find(h=>h.date===today);
+  document.getElementById('statSubmit').textContent=myHw.length;
+  document.getElementById('statFeedback').textContent=myHw.filter(h=>h.status==='approved').length;
+  const badge=document.getElementById('todayBadge'),btnS=document.getElementById('btnSubmit');
+  if(todayHw){badge.className='badge '+(todayHw.status==='approved'?'badge-done':'badge-review');badge.textContent=todayHw.status==='approved'?'완료':'검토중';btnS.textContent='📋 오늘 피드백 확인';btnS.onclick=()=>viewFeedback(todayHw);}
+  else{badge.className='badge badge-wait';badge.textContent='미제출';btnS.textContent='📸 과제 사진 제출하기';btnS.onclick=()=>show('s-upload');}
+  renderRecentFeedbacks(myHw);renderHistory(myHw);
+}
+
+function renderRecentFeedbacks(myHw){
+  const box=document.getElementById('recentFeedbackList'),recent=myHw.filter(h=>h.status==='approved').slice(-3).reverse();
+  if(!recent.length){box.innerHTML='<div class="card-row" style="justify-content:center;color:var(--text3);font-size:13px">아직 피드백이 없어요</div>';return;}
+  box.innerHTML=recent.map(h=>`<div class="card-row" style="cursor:pointer" onclick='viewFeedback(${escHw(h)})'><div class="avatar green" style="width:36px;height:36px;font-size:14px">✓</div><div style="flex:1"><div style="font-size:13px;font-weight:600">${h.type} 과제</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${h.date} · 완료</div></div><span class="badge badge-done">완료</span></div>`).join('');
+}
+
+function renderHistory(myHw){
+  const box=document.getElementById('historyList');
+  if(!myHw.length){box.innerHTML='<div style="padding:24px;text-align:center;font-size:13px;color:var(--text3)">아직 제출한 과제가 없어요</div>';return;}
+  box.innerHTML=[...myHw].reverse().map(h=>`<div class="history-row" ${h.status==='approved'?`onclick='viewFeedback(${escHw(h)})'`:''}><div class="history-date">${h.date.slice(5)}</div><div style="flex:1"><div style="font-size:13px;font-weight:600">${h.type} 과제</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${h.status==='approved'?'피드백 완료':h.status==='pending'?'검토 중':'제출 완료'}</div></div><span class="badge ${h.status==='approved'?'badge-done':h.status==='pending'?'badge-review':'badge-wait'}">${h.status==='approved'?'완료':h.status==='pending'?'검토중':'대기'}</span></div>`).join('');
+}
+
+function viewFeedback(hw){
+  if(typeof hw==='string')hw=JSON.parse(hw);
+  document.getElementById('feedbackViewDate').textContent=hw.date;
+  document.getElementById('feedbackViewType').textContent=hw.type+' 과제';
+  document.getElementById('feedbackViewSub').textContent=hw.className||'';
+  const img=document.getElementById('feedbackViewImg');
+  if(hw.photo){img.src=hw.photo;img.style.display='block';}else img.style.display='none';
+  document.getElementById('feedbackViewText').textContent=hw.feedback||'(피드백 준비 중)';
+  const mw=document.getElementById('feedbackMediaView');
+  if(hw.feedbackMedia&&hw.feedbackMedia.length){mw.style.display='flex';mw.innerHTML=hw.feedbackMedia.map(m=>m.type==='video'?`<video src="${m.src}" controls playsinline style="width:100%;border-radius:var(--r-sm);border:1px solid var(--border)"></video>`:`<img src="${m.src}" style="width:100%;border-radius:var(--r-sm);border:1px solid var(--border)">`).join('');}
+  else{mw.style.display='none';mw.innerHTML='';}
+  show('s-view-feedback');
+}
+
+function handlePhoto(input){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=e=>{photoBase64=e.target.result.split(',')[1];const prev=document.getElementById('uploadPreview');prev.src=e.target.result;prev.style.display='block';const zone=document.getElementById('uploadZone');zone.classList.add('has-file');zone.innerHTML='<div class="upload-icon">✅</div><div class="upload-text"><strong>사진 업로드 완료!</strong><br>다른 사진으로 바꾸려면 다시 탭하세요</div>';};
+  reader.readAsDataURL(input.files[0]);
+}
+
+async function submitHomework(){
+  if(!photoBase64){showToast('과제 사진을 먼저 업로드해주세요!');return;}
+  const type=document.getElementById('uploadType').value,memo=document.getElementById('uploadMemo').value,today=fmtDate(new Date());
+  showLoading('AI 피드백 생성 중...');
+  let aiFeedback=CONFIG.CLAUDE_API_KEY!=='YOUR_API_KEY'?await callClaudeAPI(type,memo,photoBase64):(await sleep(1400),generateMockFeedback(currentUser.name,type));
+  const hw={id:Date.now().toString(),studentId:currentUser.id,studentName:currentUser.name,className:currentUser.className,date:today,type,memo,photo:'data:image/jpeg;base64,'+photoBase64,aiFeedback,feedback:'',status:'pending',feedbackMedia:[]};
+  homeworks.push(hw);saveHw();hideLoading();
+  photoBase64=null;document.getElementById('photoInput').value='';document.getElementById('uploadPreview').style.display='none';document.getElementById('uploadMemo').value='';
+  document.getElementById('uploadZone').classList.remove('has-file');document.getElementById('uploadZone').innerHTML='<div class="upload-icon">📷</div><div class="upload-text"><strong>탭해서 사진 업로드</strong><br>JPG · PNG · HEIC 모두 가능</div>';
+  show('s-submitted');initStudent();
+}
+
+async function callClaudeAPI(type,memo,imageBase64){
+  const prompt=`당신은 수다아카데미 반영구화장 전문 강사입니다.\n[피드백 스타일]\n- 시작: "원장님 과제 고생 많으셨습니다."\n- 잘된 점 먼저 칭찬 후 개선점\n- 공감 멘트("어려우시겠지만 계속 생각해 보세요")\n- 구체적 위치 언급("2번선이 1번선과")\n- 수준이 좋으면 칭찬 위주로 짧게\n- 마무리: "오늘도 화이팅입니다 ^^"\n[과제유형] ${type}\n${memo?`[특이사항] ${memo}`:''}\n과제 사진을 보고 200자 내외로 핵심만 피드백해주세요.`;
+  try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':CONFIG.CLAUDE_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-opus-4-5',max_tokens:1024,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:imageBase64}},{type:'text',text:prompt}]}]})});const data=await res.json();return data.content?.[0]?.text||'피드백 생성에 실패했습니다.';}
+  catch(e){return generateMockFeedback('',type);}
+}
+
+function generateMockFeedback(name,type){return `원장님 과제 고생 많으셨습니다.\n\n메인선의 흐름이 자연스럽고 전체적인 실루엣이 잘 잡혀있어요 👍\n\n볼륨 표현이 조금 아쉬워요. 선 중앙 부분을 살짝 오동통하게, 시작과 끝은 여리여리하게 빠지는 느낌으로 연습해 보세요. 어려우시겠지만 계속 생각해 보세요.\n\n보조선 간격도 더 균일하게 채워주시면 좋겠어요. 비어 보이는 곳이 없도록 신경써주세요.\n\n오늘도 화이팅입니다 ^^`;}
+
+function initAdmin(){
+  const today=fmtDate(new Date());
+  document.getElementById('adminTodayDate').textContent=today;
+  // 대표원장만 선생님 관리 탭 표시
+  const tabTM=document.getElementById('tabTeacherManage');
+  if(tabTM) tabTM.style.display=(currentRole==='owner')?'flex':'none';
+  // 대시보드 타이틀
+  const isOwner=currentRole==='owner';
+  document.getElementById('adminTodayDate').textContent=today+(isOwner?' · 대표원장':'· 선생님');
+  const todayHw=homeworks.filter(h=>h.date===today),pending=todayHw.filter(h=>h.status==='pending'),approved=todayHw.filter(h=>h.status==='approved');
+  document.getElementById('adminStatToday').textContent=todayHw.length;
+  document.getElementById('adminStatPending').textContent=pending.length;
+  document.getElementById('adminStatDone').textContent=approved.length;
+  document.getElementById('adminStatMembers').textContent=students.filter(s=>s.approved).length;
+  const psWrap=document.getElementById('pendingSignupsWrap'),psList=document.getElementById('pendingSignupsList');
+  if(pendingSignups.length){psWrap.style.display='block';psList.innerHTML=pendingSignups.map(s=>`<div class="card-row"><div class="avatar orange" style="width:36px;height:36px;font-size:14px">${s.name[0]}</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${s.name} 원장님</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${s.className} · 가입 대기</div></div><button class="btn btn-primary btn-sm" onclick="approveSignup('${s.id}')">승인</button></div>`).join('');}
+  else psWrap.style.display='none';
+  const pBox=document.getElementById('pendingList');
+  pBox.innerHTML=pending.length?pending.map(h=>`<div class="card-row" style="cursor:pointer" onclick="openReview('${h.id}')"><div class="avatar" style="width:36px;height:36px;font-size:14px">${h.studentName[0]}</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${h.studentName} 원장님</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${h.type} · ${h.date}</div></div><span class="badge badge-review">검토 →</span></div>`).join(''):'<div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">검토할 과제가 없어요 😊</div>';
+  const aBox=document.getElementById('approvedList');
+  aBox.innerHTML=approved.length?approved.map(h=>`<div class="card-row" style="cursor:pointer" onclick="openEdit('${h.id}')"><div class="avatar green" style="width:36px;height:36px;font-size:14px">${h.studentName[0]}</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${h.studentName} 원장님</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${h.type} · 공개 완료</div></div><span class="badge badge-edit">수정 →</span></div>`).join(''):'<div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">아직 승인된 과제가 없어요</div>';
+}
+
+function approveSignup(id){const idx=pendingSignups.findIndex(s=>s.id===id);if(idx<0)return;const s=pendingSignups.splice(idx,1)[0];s.approved=true;students.push(s);saveStudents();savePending();showToast(`✅ ${s.name} 원장님 승인 완료!`);initAdmin();}
+function openReview(hwId){reviewingHw=homeworks.find(h=>h.id===hwId);if(!reviewingHw)return;_openReviewScreen(false);}
+function openEdit(hwId){reviewingHw=homeworks.find(h=>h.id===hwId);if(!reviewingHw)return;_openReviewScreen(true);}
+
+function _openReviewScreen(isEdit){
+  const hw=reviewingHw;
+  document.getElementById('reviewScreenTitle').textContent=isEdit?'피드백 수정':'피드백 검토';
+  document.getElementById('reviewModeNotice').style.display=isEdit?'none':'flex';
+  document.getElementById('reviewEditModeNotice').style.display=isEdit?'flex':'none';
+  document.getElementById('btnApprove').textContent=isEdit?'✏️ 수정 저장하기':'✅ 승인하고 원장님께 공개';
+  document.getElementById('btnRegenerate').style.display=isEdit?'none':'flex';
+  document.getElementById('reviewStudentName').textContent=hw.studentName+' 원장님';
+  const img=document.getElementById('reviewImg');
+  if(hw.photo){img.src=hw.photo;img.style.display='block';}else img.style.display='none';
+  document.getElementById('reviewAiText').textContent=isEdit?hw.feedback:hw.aiFeedback;
+  document.getElementById('reviewAiLabel').textContent=isEdit?'현재 공개된 피드백':'AI 피드백 초안';
+  document.getElementById('reviewEditText').value=isEdit?hw.feedback:hw.aiFeedback;
+  feedbackMediaFiles=isEdit&&hw.feedbackMedia?hw.feedbackMedia.map(m=>({...m})):[];
+  document.getElementById('feedbackMediaInput').value='';
+  renderMediaGrid();
+  show('s-admin-review');
+}
+
+function approveFeedback(){
+  if(!reviewingHw)return;
+  const edited=document.getElementById('reviewEditText').value.trim();
+  if(!edited){showToast('피드백 내용을 입력해주세요!');return;}
+  const isEdit=reviewingHw.status==='approved';
+  const idx=homeworks.findIndex(h=>h.id===reviewingHw.id);
+  if(idx>-1){homeworks[idx].feedback=edited;homeworks[idx].status='approved';homeworks[idx].feedbackMedia=feedbackMediaFiles.map(f=>({src:f.src,type:f.type,name:f.name}));if(!isEdit)homeworks[idx].approvedAt=Date.now();else homeworks[idx].updatedAt=Date.now();saveHw();}
+  showToast(isEdit?'✏️ 피드백이 수정됐어요!':'✅ 피드백이 공개됐어요!');
+  show('s-admin-home');initAdmin();
+}
+
+async function regenerateFeedback(){
+  if(!reviewingHw)return;
+  showLoading('AI 피드백 다시 생성 중...');
+  let nf=CONFIG.CLAUDE_API_KEY!=='YOUR_API_KEY'&&reviewingHw.photo?await callClaudeAPI(reviewingHw.type,reviewingHw.memo,reviewingHw.photo.split(',')[1]):(await sleep(1400),generateMockFeedback(reviewingHw.studentName,reviewingHw.type));
+  hideLoading();document.getElementById('reviewAiText').textContent=nf;document.getElementById('reviewEditText').value=nf;showToast('🔄 피드백이 다시 생성됐어요!');
+}
+
+function showAdminStudents(){
+  document.getElementById('studentListSub').textContent=`승인된 원장님 ${students.filter(s=>s.approved).length}명`;
+  document.getElementById('studentListAdmin').innerHTML=students.filter(s=>s.approved).map(s=>{
+    const myHw=homeworks.filter(h=>h.studentId===s.id),done=myHw.filter(h=>h.status==='approved').length;
+    const last=myHw.filter(h=>h.status==='approved').sort((a,b)=>(b.approvedAt||0)-(a.approvedAt||0))[0];
+    const lastStr=last&&last.approvedAt?fmtDateTime(new Date(last.approvedAt)):'없음';
+    return`<div class="card-row" style="cursor:pointer" onclick="showStudentDetail('${s.id}')"><div class="avatar" style="width:42px;height:42px;font-size:16px">${s.name[0]}</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${s.name} 원장님</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${s.className}</div><div style="font-size:11px;color:var(--text3);margin-top:3px">마지막 피드백 · ${lastStr}</div></div><div style="display:flex;align-items:center;gap:6px"><div style="text-align:right"><div style="font-size:16px;font-weight:700">${done}</div><div style="font-size:10px;color:var(--text3)">피드백</div></div><span style="color:var(--text3)">›</span></div></div>`;
+  }).join('');
+  show('s-admin-students');
+}
+
+let currentDetailStudentId=null;
+function showStudentDetail(studentId){
+  currentDetailStudentId=studentId;
+  const s=students.find(s=>s.id===studentId);if(!s)return;
+  const myHw=homeworks.filter(h=>h.studentId===studentId),approved=myHw.filter(h=>h.status==='approved');
+  document.getElementById('detailStudentName').textContent=s.name+' 원장님';
+  document.getElementById('detailStudentClass').textContent=s.className;
+  document.getElementById('detailStatTotal').textContent=myHw.length;
+  document.getElementById('detailStatDone').textContent=approved.length;
+  const box=document.getElementById('detailFeedbackList');
+  if(!approved.length){box.innerHTML='<div style="padding:24px;text-align:center;font-size:13px;color:var(--text3)">아직 피드백이 없어요</div>';}
+  else{box.innerHTML=[...approved].sort((a,b)=>(b.approvedAt||0)-(a.approvedAt||0)).map(h=>`<div class="card-row" style="cursor:pointer;flex-direction:column;align-items:flex-start;gap:10px" onclick="openEdit('${h.id}')"><div style="display:flex;align-items:center;gap:10px;width:100%"><div class="avatar green" style="width:36px;height:36px;font-size:13px;flex-shrink:0">✓</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${h.type} 과제</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap"><span style="font-size:12px;color:var(--text3)">📅 ${h.date}</span>${h.approvedAt?`<span style="font-size:12px;color:var(--accent)">⏱ ${fmtDateTime(new Date(h.approvedAt))}</span>`:''}</div></div><span style="font-size:11px;color:var(--text3);flex-shrink:0">수정 ›</span></div><div style="width:100%;background:var(--surface2);border-radius:var(--r-xs);padding:12px;font-size:12px;line-height:1.7;color:var(--text2);white-space:pre-wrap;border:1px solid var(--border)">${h.feedback.length>120?h.feedback.slice(0,120)+'...':(h.feedback||'(내용 없음)')}</div></div>`).join('');}
+  show('s-admin-student-detail');
+}
+
+function handleFeedbackMedia(input){
+  if(!input.files||!input.files.length)return;
+  Array.from(input.files).slice(0,6-feedbackMediaFiles.length).forEach(file=>{const reader=new FileReader();reader.onload=e=>{feedbackMediaFiles.push({src:e.target.result,type:file.type.startsWith('video/')?'video':'image',name:file.name});renderMediaGrid();};reader.readAsDataURL(file);});
+  input.value='';
+}
+
+function renderMediaGrid(){
+  const grid=document.getElementById('mediaPreviewGrid'),zone=document.getElementById('mediaAttachZone');
+  if(!feedbackMediaFiles.length){grid.style.display='none';grid.innerHTML='';zone.classList.remove('has-file');zone.innerHTML='<div style="font-size:22px;margin-bottom:6px">📎</div><div style="font-size:13px;color:var(--text2)"><strong style="color:var(--text)">탭해서 파일 추가</strong><br>사진(JPG·PNG) / 영상(MP4·MOV)</div>';return;}
+  grid.style.display='grid';zone.classList.add('has-file');
+  zone.innerHTML=`<div style="font-size:13px;color:var(--green)"><strong>✓ ${feedbackMediaFiles.length}개 첨부됨</strong><br><span style="font-size:11px;color:var(--text3)">추가하려면 다시 탭하세요</span></div>`;
+  grid.innerHTML=feedbackMediaFiles.map((f,i)=>`<div class="media-thumb">${f.type==='video'?`<video src="${f.src}" muted playsinline style="width:100%;height:100%;object-fit:cover"></video><span class="media-type-badge">▶ 영상</span>`:`<img src="${f.src}" alt="첨부">`}<button class="media-thumb-del" onclick="removeMedia(${i})">×</button></div>`).join('');
+}
+
+function removeMedia(idx){feedbackMediaFiles.splice(idx,1);renderMediaGrid();}
+
+// ─── 선생님 관리 (대표원장 전용) ───
+function showTeacherManage(){
+  renderTeacherList();
+  show('s-teacher-manage');
+}
+
+function renderTeacherList(){
+  const box=document.getElementById('teacherListBox');
+  if(!teachers.length){box.innerHTML='<div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">등록된 선생님이 없어요</div>';return;}
+  box.innerHTML=teachers.map(t=>`
+    <div class="card-row">
+      <div class="avatar" style="width:38px;height:38px;font-size:14px;background:var(--blue-bg);color:var(--blue)">${t.name[0]}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">${t.name}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">아이디: ${t.id}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removeTeacher('${t.id}')">삭제</button>
+    </div>`).join('');
+}
+
+function addTeacher(){
+  const name=document.getElementById('newTeacherName').value.trim();
+  const id=document.getElementById('newTeacherId').value.trim();
+  const pw=document.getElementById('newTeacherPw').value.trim();
+  const err=document.getElementById('newTeacherErr');
+  err.style.display='none';
+  if(!name||!id||!pw){err.textContent='모든 항목을 입력해주세요.';err.style.display='block';return;}
+  if(pw.length<4){err.textContent='비밀번호는 4자리 이상이어야 해요.';err.style.display='block';return;}
+  if(teachers.find(t=>t.id===id)||students.find(s=>s.id===id)||id===CONFIG.OWNER.id){
+    err.textContent='이미 사용 중인 아이디예요.';err.style.display='block';return;
+  }
+  teachers.push({id,pw,name,role:'teacher',createdAt:new Date().toISOString()});
+  saveTeachers();
+  ['newTeacherName','newTeacherId','newTeacherPw'].forEach(i=>document.getElementById(i).value='');
+  renderTeacherList();
+  showToast(`✅ ${name} 선생님 계정이 추가됐어요!`);
+}
+
+function removeTeacher(id){
+  const idx=teachers.findIndex(t=>t.id===id);
+  if(idx<0)return;
+  const name=teachers[idx].name;
+  if(!confirm(`${name} 선생님 계정을 삭제할까요?`))return;
+  teachers.splice(idx,1);
+  saveTeachers();
+  renderTeacherList();
+  showToast(`🗑️ ${name} 선생님 계정이 삭제됐어요.`);
+}
+
+function confirmRemoveStudent(){
+  const s=students.find(s=>s.id===currentDetailStudentId);if(!s)return;
+  document.getElementById('confirmRemoveDesc').innerHTML=`<strong style="color:var(--text)">${s.name} 원장님</strong>의 계정이 삭제되고<br>더 이상 로그인할 수 없게 돼요.<br><br>과제·피드백 데이터는 유지됩니다.`;
+  show('s-confirm-remove');
+}
+
+function doRemoveStudent(){
+  const idx=students.findIndex(s=>s.id===currentDetailStudentId);
+  if(idx<0)return;
+  const name=students[idx].name;
+  students.splice(idx,1);
+  saveStudents();
+  showToast(`🗑️ ${name} 원장님 계정이 탈퇴 처리됐어요.`);
+  show('s-admin-students');
+  showAdminStudents();
+}
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function showStudentTab(id,el){show(id);document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');}
+function showLoading(t){document.getElementById('loadingText').textContent=t||'잠시만요...';document.getElementById('loadingOverlay').classList.add('show');}
+function hideLoading(){document.getElementById('loadingOverlay').classList.remove('show');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function fmtDate(d){return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;}
+function fmtDateTime(d){const mo=d.getMonth()+1,day=d.getDate(),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0'),ampm=h<12?'오전':'오후',hh=h%12||12;return `${mo}월 ${day}일 ${ampm} ${hh}:${m}`;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function escHw(h){return JSON.stringify(JSON.stringify(h));}
+</script>
+</body>
+</html>
